@@ -162,6 +162,9 @@ public class MINESWEEPER extends JFrame {
         @Override
         public void mouseClicked(MouseEvent e) {
             if (gameOver) return;
+            if (SwingUtilities.isRightMouseButton(e)) {
+                toggleFlag();
+            }
             if (SwingUtilities.isLeftMouseButton(e)) {
                 reveal();
             }

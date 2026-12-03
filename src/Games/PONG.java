@@ -29,8 +29,8 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
     private double ballY = 230;
     private int ballDiameter = 50;
 
-    private double ballXSpeed = 1.5;
-    private double ballYSpeed = 1.5;
+    private double ballXSpeed = 4;
+    private double ballYSpeed = 4;
 
     private int leftscore = 0;
     private int rightscore = 0;
@@ -51,6 +51,7 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
     private double deformRecovery = 0.1;
 
     public PONG() {
+        setDoubleBuffered(true);
         setFocusable(true);
         addKeyListener(this);
         Timer timer = new Timer(10, this);
@@ -60,6 +61,10 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
+
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         // Left paddle
         g.setColor(Color.BLUE);
@@ -103,8 +108,8 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
             rightscore = 0;
             ballX = 475;
             ballY = 230;
-            ballXSpeed = 1.5;
-            ballYSpeed = 1.5;
+            ballXSpeed = 4;
+            ballYSpeed = 4;
         }
 
         // Pause
@@ -139,7 +144,7 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
     public void actionPerformed(ActionEvent e) {
 
         // Smooth paddle movement
-        int paddleSpeed = 6;
+        int paddleSpeed = 8;
 
         if (wPressed) y = Math.max(0, y - paddleSpeed);
         if (sPressed) y = Math.min(getHeight() - RECT_HEIGHT, y + paddleSpeed);
@@ -162,8 +167,8 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
 
             ballX = 475;
             ballY = 230;
-            ballXSpeed = (Math.random() > 0.5 ? 1 : -1) * 1.5;
-            ballYSpeed = (Math.random() > 0.5 ? 1 : -1) * 1.5;
+            ballXSpeed = (Math.random() > 0.5 ? 1 : -1) * 4;
+            ballYSpeed = (Math.random() > 0.5 ? 1 : -1) * 4;
         }
 
         // Wall collision

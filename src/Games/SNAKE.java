@@ -10,7 +10,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
     private final int SCREEN_SIZE = TILE_SIZE * GRID_SIZE;
     private final javax.swing.Timer gameTimer = new javax.swing.Timer(300, this);
     private final javax.swing.Timer startDelayTimer =
-            new javax.swing.Timer(2000, e -> gameTimer.start());
+            new javax.swing.Timer(50, e -> gameTimer.start());
     private java.util.List<Point> snake = new ArrayList<>();
     private java.util.List<Point> foods = new ArrayList<>();
     private int dx = 1, dy = 0;
@@ -21,6 +21,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
     public SNAKE() {
         setPreferredSize(new Dimension(SCREEN_SIZE, SCREEN_SIZE));
         setBackground(Color.BLACK);
+        setDoubleBuffered(true);
         setFocusable(true);
         addKeyListener(this);
         initGame();
@@ -49,7 +50,13 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
     }
     @Override
     public void paintComponent(Graphics g) {
-        super.paintComponent(g);        g.setColor(Color.DARK_GRAY);
+        super.paintComponent(g);
+
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        g.setColor(Color.DARK_GRAY);
         for (int i = 0; i <= GRID_SIZE; i++) {
             g.drawLine(i * TILE_SIZE, 0, i * TILE_SIZE, SCREEN_SIZE);
             g.drawLine(0, i * TILE_SIZE, SCREEN_SIZE, i * TILE_SIZE);
@@ -66,14 +73,14 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
         g.drawString("Score: " + score, 10, 20);
         if (!running) {
             g.setColor(Color.WHITE);
-            g.setFont(new Font("Arial", Font.BOLD, 40));
+            g.setFont(new Font("Futura Md BT", Font.BOLD, 40));
             if (win)
                 g.drawString("YOU WIN!", SCREEN_SIZE/4, SCREEN_SIZE/2);
             else
                 g.drawString("YOU LOSE!", SCREEN_SIZE/4, SCREEN_SIZE/2);
-            g.setFont(new Font("Arial", Font.BOLD, 25));
+            g.setFont(new Font("Futura Md BT", Font.BOLD, 25));
             g.drawString("Score: " + score, SCREEN_SIZE/3, SCREEN_SIZE/2 + 40);
-            g.setFont(new Font("Arial", Font.BOLD, 20));
+            g.setFont(new Font("Futura Md BT", Font.BOLD, 20));
             g.drawString("Press R to Restart", SCREEN_SIZE/3 - 10, SCREEN_SIZE/2 + 80);
         }
     }
@@ -144,16 +151,16 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
             }
             return;
         }
-        if (key == KeyEvent.VK_UP && dy != 1) {
+        if ((key == KeyEvent.VK_UP || key == KeyEvent.VK_W) && dy != 1) {
             dx = 0; dy = -1;
         }
-        if (key == KeyEvent.VK_DOWN && dy != -1) {
+        if ((key == KeyEvent.VK_DOWN || key == KeyEvent.VK_S) && dy != -1) {
             dx = 0; dy = 1;
         }
-        if (key == KeyEvent.VK_LEFT && dx != 1) {
+        if ((key == KeyEvent.VK_LEFT || key == KeyEvent.VK_A) && dx != 1) {
             dx = -1; dy = 0;
         }
-        if (key == KeyEvent.VK_RIGHT && dx != -1) {
+        if ((key == KeyEvent.VK_RIGHT || key == KeyEvent.VK_D) && dx != -1) {
             dx = 1; dy = 0;
         }
     }

@@ -16,6 +16,8 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
     double alienSpeedMultiplier = 1.2;
     boolean rapidFire = false;
     long rapidFireEnd = 0;
+    boolean doublePointsActive = false;
+    long doublePointsEnd = 0;
     boolean left = false, right = false, shooting = false;
     int lives = 1;
     java.util.List<AlienBullet> alienBullets = new ArrayList<>();
@@ -67,6 +69,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
     public SPACE_INVADERS() {
         setPreferredSize(new Dimension(800, 600));
         setBackground(Color.BLACK);
+        setDoubleBuffered(true);
         setFocusable(true);
         addKeyListener(this);
         setLayout(null);
@@ -91,6 +94,8 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         powerUpsThisWave = 0;
         rapidFire = false;
         rapidFireEnd = 0;
+        doublePointsActive = false;
+        doublePointsEnd = 0;
         gameState = GameState.RUNNING;
 
         ship = new Ship(400, 520);
@@ -130,7 +135,8 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                 break;
 
             case DOUBLE_POINTS:
-                score += 10;
+                doublePointsActive = true;
+                doublePointsEnd = System.currentTimeMillis() + 8000;
                 showPopup("!DOUBLE POINTS!");
                 break;
 
@@ -141,12 +147,15 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                 aliensSlowed = true;
                 showPopup("ALIENS SLOWED!");
                 break;
+                
             case CLEAR_SCREEN:
-                for (Alien a : aliens) {
-                    score += 2; // or score ++ ; if you want it less rewarding
-                }
+                int aliensCleared = aliens.size();
+                int pointsEarned = (aliensCleared * 5) + 10;
+
+                score += pointsEarned;
                 aliens.clear();
-                showPopup("!ALL CLEAR!");
+
+                showPopup("!CLEAR SCREEN! +" + pointsEarned + " POINTS");
                 break;
         }
     }
@@ -204,7 +213,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
 
         for (int i = 0; i < alienCount; i++) {
             boolean big = r.nextInt(15) == 0;
-            aliens.add(new Alien(50 + i * 70, 50, big, i % 5));
+            aliens.add(new Alien(50 + i * 70, 50, false, i % 5));
         }
         if (aliensSlowed && System.currentTimeMillis() > slowEndTime) {
             aliensSlowed = false;
@@ -309,7 +318,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                 if (a.getBounds().intersects(b.getBounds())) {
                     bi.remove();
                     ai.remove();
-                    score++;
+                    score += doublePointsActive ? 2 : 1;;
                     boolean dropped = false;
 
                     if (powerUpsThisWave < maxPowerUpsPerWave && Math.random() < powerUpDropChance) {
@@ -350,6 +359,9 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             }
         }
         if (rapidFire && now > rapidFireEnd) rapidFire = false;
+        if (doublePointsActive && now > doublePointsEnd) {
+            doublePointsActive = false;
+        }
         if (waveNumber == 20) {
             gameState = GameState.WON;
             timer.stop();
@@ -358,8 +370,8 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         }
         if (nextWaveDelayEnd > 0 && now >= nextWaveDelayEnd) {
             waveNumber++;
-            alienSpeedMultiplier *= 1.02;
-            alienShootMultiplier *= 1.1;
+            alienSpeedMultiplier = Math.min(alienSpeedMultiplier * 1.05, 3.0);
+            alienShootMultiplier = Math.min(alienShootMultiplier * 1.05, 2.0);
 
             powerUpsThisWave = 0;
             forcedDropsRemaining = 2;
@@ -379,8 +391,8 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             lastWavePowerUps = powerUpsThisWave;
 
             waveNumber++;
-            alienSpeedMultiplier *= 1.25;
-            alienShootMultiplier *= 1.1;
+            alienSpeedMultiplier = Math.min(alienSpeedMultiplier * 1.05, 3.0);
+            alienShootMultiplier = Math.min(alienShootMultiplier * 1.05, 2.0);
 
             powerUpsThisWave = 0;
             forcedDropsRemaining = 2;
@@ -453,10 +465,12 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         repaint();
     }
     void alienShoot() {
+        long now = System.currentTimeMillis();
+
         if (aliens.isEmpty()) return;
 
         for (Alien a : aliens) {
-            if (Math.random() < 0.002) {
+            if (Math.random() < 0.015) {
                 alienBullets.add(new AlienBullet(
                         a.x + 10, a.y + 20, ship.x, ship.y
                 ));
@@ -619,7 +633,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
     class AlienBullet {
         double x, y;
         double dx, dy;
-        double speed = 4;
+        double speed = 6;
 
         AlienBullet(int x, int y, int targetX, int targetY) {
             this.x = x;
