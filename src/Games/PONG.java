@@ -1,0 +1,204 @@
+package Games;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class PONG extends JPanel implements KeyListener, ActionListener {
+
+    private int x = 0, y = 210;
+    private final int RECT_WIDTH = 10;
+    private final int RECT_HEIGHT = 150;
+
+    private int x2 = 990, y2 = 210;
+    private final int RECT_WIDTH2 = 10;
+    private final int RECT_HEIGHT2 = 150;
+
+    // Center line segments
+    private final int[][] centerRects = {
+            {500, 0}, {500, 50}, {500, 100}, {500, 150}, {500, 200},
+            {500, 250}, {500, 300}, {500, 350}, {500, 400}, {500, 450},
+            {500, 500}, {500, 550}
+    };
+
+    // Ball uses doubles for smooth movement
+    private double ballX = 475;
+    private double ballY = 230;
+    private int ballDiameter = 50;
+
+    private double ballXSpeed = 1.5;
+    private double ballYSpeed = 1.5;
+
+    private int leftscore = 0;
+    private int rightscore = 0;
+
+    // Smooth paddle movement
+    private boolean wPressed = false;
+    private boolean sPressed = false;
+    private boolean upPressed = false;
+    private boolean downPressed = false;
+
+    // Pause system
+    private double pausedXSpeed = 1.5;
+    private double pausedYSpeed = 1.5;
+
+    // Ball deformation
+    private double deformX = 1.0;
+    private double deformY = 1.0;
+    private double deformRecovery = 0.1;
+
+    public PONG() {
+        setFocusable(true);
+        addKeyListener(this);
+        Timer timer = new Timer(10, this);
+        timer.start();
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        // Left paddle
+        g.setColor(Color.BLUE);
+        g.fillRect(x, y, RECT_WIDTH, RECT_HEIGHT);
+
+        // Center line
+        g.setColor(Color.BLACK);
+        for (int[] r : centerRects) {
+            g.fillRect(r[0], r[1], 2, 25);
+        }
+
+        // Right paddle
+        g.setColor(Color.RED);
+        g.fillRect(x2, y2, RECT_WIDTH2, RECT_HEIGHT2);
+
+        // Ball with deformation
+        int drawW = (int)(ballDiameter * deformX);
+        int drawH = (int)(ballDiameter * deformY);
+
+        g.fillOval((int)ballX, (int)ballY, drawW, drawH);
+
+        // Score
+        g.setFont(new Font("Arial", Font.BOLD, 24));
+        g.drawString("Left: " + leftscore, 50, 50);
+        g.drawString("Right: " + rightscore, getWidth() - 150, 50);
+    }
+
+    @Override
+    public void keyPressed(KeyEvent e) {
+        int key = e.getKeyCode();
+
+        // Smooth paddle movement flags
+        if (key == KeyEvent.VK_W) wPressed = true;
+        if (key == KeyEvent.VK_S) sPressed = true;
+        if (key == KeyEvent.VK_UP) upPressed = true;
+        if (key == KeyEvent.VK_DOWN) downPressed = true;
+
+        // Reset game
+        if (key == KeyEvent.VK_R) {
+            leftscore = 0;
+            rightscore = 0;
+            ballX = 475;
+            ballY = 230;
+            ballXSpeed = 1.5;
+            ballYSpeed = 1.5;
+        }
+
+        // Pause
+        if (key == KeyEvent.VK_P) {
+            pausedXSpeed = ballXSpeed;
+            pausedYSpeed = ballYSpeed;
+            ballXSpeed = 0;
+            ballYSpeed = 0;
+        }
+
+        // Unpause
+        if (key == KeyEvent.VK_O) {
+            ballXSpeed = pausedXSpeed;
+            ballYSpeed = pausedYSpeed;
+        }
+    }
+
+    @Override
+    public void keyReleased(KeyEvent e) {
+        int key = e.getKeyCode();
+
+        if (key == KeyEvent.VK_W) wPressed = false;
+        if (key == KeyEvent.VK_S) sPressed = false;
+        if (key == KeyEvent.VK_UP) upPressed = false;
+        if (key == KeyEvent.VK_DOWN) downPressed = false;
+    }
+
+    @Override
+    public void keyTyped(KeyEvent e) {}
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        // Smooth paddle movement
+        int paddleSpeed = 6;
+
+        if (wPressed) y = Math.max(0, y - paddleSpeed);
+        if (sPressed) y = Math.min(getHeight() - RECT_HEIGHT, y + paddleSpeed);
+
+        if (upPressed) y2 = Math.max(0, y2 - paddleSpeed);
+        if (downPressed) y2 = Math.min(getHeight() - RECT_HEIGHT, y2 + paddleSpeed);
+
+        // Ball movement
+        ballX += ballXSpeed;
+        ballY += ballYSpeed;
+
+        // Speed limits
+        ballXSpeed = Math.max(Math.min(ballXSpeed, 10), -10);
+        ballYSpeed = Math.max(Math.min(ballYSpeed, 10), -10);
+
+        // Scoring
+        if (ballX <= -50 || ballX + ballDiameter >= getWidth() + 50) {
+            if (ballX <= 0) rightscore++;
+            else leftscore++;
+
+            ballX = 475;
+            ballY = 230;
+            ballXSpeed = (Math.random() > 0.5 ? 1 : -1) * 1.5;
+            ballYSpeed = (Math.random() > 0.5 ? 1 : -1) * 1.5;
+        }
+
+        // Wall collision
+        if (ballY <= 0 || ballY + ballDiameter >= getHeight()) {
+            ballYSpeed = -ballYSpeed * 1.1;
+
+            deformX = 1.3;
+            deformY = 0.7;
+        }
+
+        // Paddle collision
+        Rectangle ballRect = new Rectangle((int)ballX, (int)ballY, ballDiameter, ballDiameter);
+        Rectangle paddle1 = new Rectangle(x, y, RECT_WIDTH, RECT_HEIGHT);
+        Rectangle paddle2 = new Rectangle(x2, y2, RECT_WIDTH2, RECT_HEIGHT2);
+
+        if (ballRect.intersects(paddle1) || ballRect.intersects(paddle2)) {
+            ballXSpeed = -ballXSpeed * 1.1;
+
+            deformX = 0.7;
+            deformY = 1.3;
+        }
+
+        // Deformation recovery
+        deformX += (1.0 - deformX) * deformRecovery;
+        deformY += (1.0 - deformY) * deformRecovery;
+
+        repaint();
+    }
+
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Games.PONG");
+        PONG panel = new PONG();
+        frame.add(panel);
+        frame.setSize(1020, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
