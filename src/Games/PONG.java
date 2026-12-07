@@ -42,8 +42,9 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
     private boolean downPressed = false;
 
     // Pause system
-    private double pausedXSpeed = 1.5;
-    private double pausedYSpeed = 1.5;
+    private boolean paused = false;
+    private String statusMessage = "";
+    private long statusUntil = 0;
 
     // Ball deformation
     private double deformX = 1.0;
@@ -90,6 +91,33 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
         g.setFont(new Font("Arial", Font.BOLD, 24));
         g.drawString("Left: " + leftscore, 50, 50);
         g.drawString("Right: " + rightscore, getWidth() - 150, 50);
+
+        // Pause, resume and reset display
+        if (paused || System.currentTimeMillis() < statusUntil) {
+            String message = paused ? "PAUSED" : statusMessage;
+
+            g2.setFont(new Font("Arial", Font.BOLD, 40));
+
+            FontMetrics fm = g2.getFontMetrics();
+            int messageWidth = fm.stringWidth(message);
+
+            int messageX = (getWidth() - messageWidth) / 2;
+            int messageY = getHeight() / 2;
+
+            g2.setColor(new Color(0, 0, 0, 180));
+            g2.fillRoundRect(
+                    messageX - 20, messageY - 45,
+                    messageWidth + 40, 65, 20, 20
+            );
+
+            g2.setColor(Color.WHITE);
+            g2.drawString(message, messageX, messageY);
+        }
+    }
+
+    private void showStatus(String message) {
+        statusMessage = message;
+        statusUntil = System.currentTimeMillis() + 500;
     }
 
     @Override
@@ -106,24 +134,38 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
         if (key == KeyEvent.VK_R) {
             leftscore = 0;
             rightscore = 0;
-            ballX = 475;
-            ballY = 230;
+
+            ballX = (getWidth() - ballDiameter) / 2.0;
+            ballY = (getHeight() - ballDiameter) / 2.0;
+
             ballXSpeed = 4;
             ballYSpeed = 4;
+
+            deformX = 1.0;
+            deformY = 1.0;
+
+            y = 210;
+            y2 = 210;
+
+            wPressed = false;
+            sPressed = false;
+            upPressed = false;
+            downPressed = false;
+
+            paused = false;
+            showStatus("RESET");
         }
 
-        // Pause
-        if (key == KeyEvent.VK_P) {
-            pausedXSpeed = ballXSpeed;
-            pausedYSpeed = ballYSpeed;
-            ballXSpeed = 0;
-            ballYSpeed = 0;
+        // Pause game
+        if (key == KeyEvent.VK_P && !paused) {
+            paused = true;
+            showStatus("PAUSED");
         }
 
-        // Unpause
-        if (key == KeyEvent.VK_O) {
-            ballXSpeed = pausedXSpeed;
-            ballYSpeed = pausedYSpeed;
+        // Resume game
+        if (key == KeyEvent.VK_O && paused) {
+            paused = false;
+            showStatus("RESUMED");
         }
     }
 
@@ -142,6 +184,10 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
 
     @Override
     public void actionPerformed(ActionEvent e) {
+        if (paused) {
+            repaint();
+            return;
+        }
 
         // Smooth paddle movement
         int paddleSpeed = 8;
