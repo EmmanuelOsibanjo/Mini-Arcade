@@ -18,6 +18,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
     private int foodSpawnCount = 1;
     private boolean running = true;
     private boolean win = false;
+
     public SNAKE() {
         setPreferredSize(new Dimension(SCREEN_SIZE, SCREEN_SIZE));
         setBackground(Color.BLACK);
@@ -28,6 +29,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
         startDelayTimer.setRepeats(false);
         startDelayTimer.start();
     }
+
     private void initGame() {
         snake.clear();
         int mid = GRID_SIZE / 2;
@@ -36,6 +38,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
         snake.add(new Point(mid - 2, mid));
         spawnFoods();
     }
+
     private void spawnFoods() {
         foods.clear();
         Random r = new Random();
@@ -48,6 +51,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
             }
         }
     }
+
     @Override
     public void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -84,6 +88,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
             g.drawString("Press R to Restart", SCREEN_SIZE/3 - 10, SCREEN_SIZE/2 + 80);
         }
     }
+
     @Override
     public void actionPerformed(ActionEvent e) {
         if (!running) return;
@@ -91,6 +96,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
         checkCollision();
         repaint();
     }
+
     private void moveSnake() {
         Point head = snake.get(0);
         Point newHead = new Point(head.x + dx, head.y + dy);
@@ -111,6 +117,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
             snake.remove(snake.size() - 1);
         }
     }
+
     private void checkCollision() {
         Point head = snake.get(0);
         if (score >= 225) {
@@ -129,6 +136,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
             }
         }
     }
+
     private void restartGame() {
         running = true;
         win = false;
@@ -142,6 +150,7 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
         gameTimer.stop();
         startDelayTimer.restart();
     }
+
     @Override
     public void keyPressed(KeyEvent e) {
         int key = e.getKeyCode();
@@ -164,8 +173,11 @@ public class SNAKE extends JPanel implements ActionListener, KeyListener {
             dx = 1; dy = 0;
         }
     }
+
     public void keyReleased(KeyEvent e) {}
+
     public void keyTyped(KeyEvent e) {}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Games.SNAKE");
         SNAKE game = new SNAKE();

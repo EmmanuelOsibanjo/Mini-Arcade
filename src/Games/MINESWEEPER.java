@@ -11,8 +11,10 @@ public class MINESWEEPER extends JFrame {
     private boolean gameOver = false;
     private int revealedSafeSquares = 0;
     private int totalSafeSquares = grid * grid - BOMBS;
+
     public MINESWEEPER() {
         setTitle("Minesweeper");
+        setResizable(false);
         setSize(600, 600);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new GridLayout(grid, grid));
@@ -33,6 +35,7 @@ public class MINESWEEPER extends JFrame {
             System.exit(0);
         }
     }
+
     private void initBoard() {
         for (int r=0; r<grid ; r++) {
             for (int c = 0; c < grid; c++) {
@@ -41,6 +44,7 @@ public class MINESWEEPER extends JFrame {
             }
         }
     }
+
     private void placeBombs() {
         Random rand = new Random();
         int placed = 0;
@@ -53,6 +57,7 @@ public class MINESWEEPER extends JFrame {
             }
         }
     }
+
     private void calculateNumbers() {
         for (int r = 0; r < grid; r++) {
             for (int c = 0; c < grid; c++) {
@@ -72,6 +77,7 @@ public class MINESWEEPER extends JFrame {
             }
         }
     }
+
     private void restartGame() {
         gameOver = false;
         revealedSafeSquares = 0;
@@ -84,6 +90,7 @@ public class MINESWEEPER extends JFrame {
         revalidate();
         repaint();
     }
+
     private void revealAllBombs() {
         for (int r = 0; r < grid; r++) {
             for (int c = 0; c < grid; c++) {
@@ -93,12 +100,14 @@ public class MINESWEEPER extends JFrame {
             }
         }
     }
+
     private void checkWin() {
         if (revealedSafeSquares == totalSafeSquares && !gameOver) {
             gameOver = true;
             showMessage("YOU WIN");
         }
     }
+
     class Square extends JPanel implements MouseListener {
         int row, col;
         boolean bomb = false;
@@ -120,11 +129,13 @@ public class MINESWEEPER extends JFrame {
                 }
             });
         }
+
         public void toggleFlag() {
             if (revealed || gameOver) return;
             flagged = !flagged;
             setBackground(flagged ? Color.BLUE : Color.LIGHT_GRAY);
         }
+
         public void reveal() {
             if (revealed || flagged) return;
             revealed = true;
@@ -155,6 +166,7 @@ public class MINESWEEPER extends JFrame {
             revalidate();
             repaint();
         }
+
         @Override
         public void mouseEntered(MouseEvent e) {
             requestFocusInWindow();
@@ -169,6 +181,7 @@ public class MINESWEEPER extends JFrame {
                 reveal();
             }
         }
+
         public void mouseExited(MouseEvent e) {}
         public void mousePressed(MouseEvent e) {}
         public void mouseReleased(MouseEvent e) {}

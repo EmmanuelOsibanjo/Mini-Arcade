@@ -248,6 +248,7 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
         JFrame frame = new JFrame("Games.PONG");
         PONG panel = new PONG();
         frame.add(panel);
+        frame.setResizable(false);
         frame.setSize(1020, 600);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);

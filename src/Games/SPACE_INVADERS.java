@@ -24,6 +24,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
     int alienShootBaseRate = 1200;
     double alienShootMultiplier = 1.0;
     long lastAlienShot = 0;
+    String gameOverReason = "";
 
     java.util.List<PowerUp> powerUps = new ArrayList<>();
     int powerUpsThisWave = 0;
@@ -212,8 +213,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         int alienCount = 10 + (waveNumber / 3);
 
         for (int i = 0; i < alienCount; i++) {
-            boolean big = r.nextInt(15) == 0;
-            aliens.add(new Alien(50 + i * 70, 50, false, i % 5));
+            aliens.add(new Alien(50 + i * 70, 50, i % 5));
         }
         if (aliensSlowed && System.currentTimeMillis() > slowEndTime) {
             aliensSlowed = false;
@@ -283,13 +283,23 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             if (System.currentTimeMillis() - winAnimStart > 5000) {
                 restartButton.setVisible(true);
             }
-        } else {
+        }
+        else {
+            int centre = getWidth() / 2;
+
             g.setColor(Color.WHITE);
-            g.setFont(new Font("Arial", Font.BOLD, 50));
-            String msg = (gameState == GameState.WON) ? "YOU WIN" : "YOU LOSE";
-            g.drawString(msg, 260, 250);
-            g.setFont(new Font("Arial", Font.BOLD, 40));
-            g.drawString("Score: " + score, 320, 320);
+
+            g.setFont(new Font("Futura Md BT", Font.BOLD, 50));
+            g.drawString("GAME OVER", centre - g.getFontMetrics().stringWidth("GAME OVER") / 2, 200);
+
+            g.setFont(new Font("Futura Md BT", Font.PLAIN, 40));
+            g.drawString(gameOverReason, centre - g.getFontMetrics().stringWidth(gameOverReason) / 2, 260);
+
+            g.setFont(new Font("Futura Md BT", Font.PLAIN, 24));
+            g.drawString("Final Score: " + score, centre - g.getFontMetrics().stringWidth("Final Score: " + score) / 2, 320);
+            g.drawString("Wave Reached: " + waveNumber, centre - g.getFontMetrics().stringWidth("Wave Reached: " + waveNumber) / 2, 360);
+
+            restartButton.setBounds(centre - 50, 400, 100, 50);
             restartButton.setVisible(true);
         }
     }
@@ -337,10 +347,6 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                     if (dropped && forcedDropsRemaining > 0) {
                         forcedDropsRemaining--;
                     }
-                    if (a.big) {
-                        rapidFire = true;
-                        rapidFireEnd = now + 10000;
-                    }
                     break;
                 }
             }
@@ -383,9 +389,10 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         }
         if (nextWaveDelayEnd == 0 && now - lastWaveTime >= waveInterval) {
             if (!aliens.isEmpty()) {
-                // Time ran out and aliens are still alive
+                gameState = GameState.LOST;
+                gameOverReason = "TIME RAN OUT!";
                 timer.stop();
-                showPopup("GAME OVER!");
+                repaint();
                 return;
             }
             lastWavePowerUps = powerUpsThisWave;
@@ -443,6 +450,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                 lives--;
                 if (lives <= 0) {
                     gameState = GameState.LOST;
+                    gameOverReason = "SHIP DESTROYED";
                     timer.stop();
                 }
             }
@@ -464,6 +472,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         }
         repaint();
     }
+
     void alienShoot() {
         long now = System.currentTimeMillis();
 
@@ -477,6 +486,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             }
         }
     }
+
     void shipShoot() {
         long now = System.currentTimeMillis();
         int interval = rapidFire ? 150 : 300;
@@ -487,16 +497,19 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         bullets.add(new Bullet(ship.x - 6, ship.y - 10, 8));
         bullets.add(new Bullet(ship.x + 6, ship.y - 10, 8));
     }
+
     @Override public void keyPressed(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_LEFT) left = true;
         if (e.getKeyCode() == KeyEvent.VK_RIGHT) right = true;
         if (e.getKeyCode() == KeyEvent.VK_SPACE) shooting = true;
     }
+
     @Override public void keyReleased(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_LEFT) left = false;
         if (e.getKeyCode() == KeyEvent.VK_RIGHT) right = false;
         if (e.getKeyCode() == KeyEvent.VK_SPACE) shooting = false;
     }
+
     @Override public void keyTyped(KeyEvent e) {}
     class Ship {
         int x, y;
@@ -515,7 +528,6 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
     class Alien {
         double dx, dy;
         int x, y, direction = 1;
-        boolean big;
         int type;
 
         Color color;
@@ -573,10 +585,9 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                 }
         };
 
-        Alien(int x, int y, boolean big, int type) {
+        Alien(int x, int y, int type) {
             this.x = x;
             this.y = y;
-            this.big = big;
             this.type = type;
 
             this.dx = x;
@@ -597,7 +608,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             dx += direction * (2 * alienSpeedMultiplier);
             x = (int) dx;
 
-            int size = big ? 4 : 3;
+            int size = 3;
 
             if (x < 20 || x > 800 - (size * 8) - 20) {
                 direction *= -1;
@@ -607,7 +618,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         }
 
         void draw(Graphics g) {
-            int pixelSize = big ? 4 : 3;
+            int pixelSize = 3;
 
             g.setColor(color);
 
@@ -626,10 +637,11 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         }
 
         Rectangle getBounds() {
-            int size = big ? 4 : 3;
+            int size = 3;
             return new Rectangle(x, y, size * 8, size * 8);
         }
     }
+
     class AlienBullet {
         double x, y;
         double dx, dy;
@@ -665,6 +677,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             return new Rectangle((int) x - 2, (int) y, 4, 10);
         }
     }
+
     class PowerUp {
         int x, y;
         int size = 20;
@@ -696,6 +709,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
             return new Rectangle(x, y, size, size);
         }
     }
+
     class Bullet {
         int x, y, speed;
         Bullet(int x, int y, int speed) { this.x = x; this.y = y; this.speed = speed; }
