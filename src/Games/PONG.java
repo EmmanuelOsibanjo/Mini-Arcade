@@ -8,34 +8,35 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 public class PONG extends JPanel implements KeyListener, ActionListener {
-
+    // Left paddle
     private int x = 0, y = 210;
     private final int RECT_WIDTH = 10;
     private final int RECT_HEIGHT = 150;
 
+    // Right paddle
     private int x2 = 990, y2 = 210;
     private final int RECT_WIDTH2 = 10;
     private final int RECT_HEIGHT2 = 150;
 
-    // Center line segments
+    // Centre line
     private final int[][] centerRects = {
             {500, 0}, {500, 50}, {500, 100}, {500, 150}, {500, 200},
             {500, 250}, {500, 300}, {500, 350}, {500, 400}, {500, 450},
             {500, 500}, {500, 550}
     };
 
-    // Ball uses doubles for smooth movement
+    // Ball
     private double ballX = 475;
     private double ballY = 230;
     private int ballDiameter = 50;
-
     private double ballXSpeed = 4;
     private double ballYSpeed = 4;
 
+    // Scores
     private int leftscore = 0;
     private int rightscore = 0;
 
-    // Smooth paddle movement
+    // Paddle controls
     private boolean wPressed = false;
     private boolean sPressed = false;
     private boolean upPressed = false;
@@ -94,7 +95,13 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
 
         // Pause, resume and reset display
         if (paused || System.currentTimeMillis() < statusUntil) {
-            String message = paused ? "PAUSED" : statusMessage;
+            String message;
+            if (paused) {
+                message = "PAUSED";
+            }
+            else {
+                message = statusMessage;
+            }
 
             g2.setFont(new Font("Arial", Font.BOLD, 40));
 
@@ -213,8 +220,19 @@ public class PONG extends JPanel implements KeyListener, ActionListener {
 
             ballX = 475;
             ballY = 230;
-            ballXSpeed = (Math.random() > 0.5 ? 1 : -1) * 4;
-            ballYSpeed = (Math.random() > 0.5 ? 1 : -1) * 4;
+            if (Math.random() > 0.5) {
+                ballXSpeed = 1 * 4;
+            }
+            else {
+                ballXSpeed = -1 * 4;
+            }
+
+            if (Math.random() > 0.5) {
+                ballYSpeed = 1 * 4;
+            }
+            else {
+                ballYSpeed = -1 * 4;
+            }
         }
 
         // Wall collision

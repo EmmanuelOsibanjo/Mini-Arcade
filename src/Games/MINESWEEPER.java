@@ -4,10 +4,16 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.Random;
+
 public class MINESWEEPER extends JFrame {
+    // Game settings
     private static final int grid = 25;
     private static final int BOMBS = 50;
+
+    // Game board
     private Square[][] board = new Square[grid][grid];
+
+    // Game state
     private boolean gameOver = false;
     private int revealedSafeSquares = 0;
     private int totalSafeSquares = grid * grid - BOMBS;
@@ -114,6 +120,7 @@ public class MINESWEEPER extends JFrame {
         boolean revealed = false;
         boolean flagged = false;
         int number = 0;
+
         public Square(int r, int c) {
             this.row = r;
             this.col = c;
@@ -133,7 +140,12 @@ public class MINESWEEPER extends JFrame {
         public void toggleFlag() {
             if (revealed || gameOver) return;
             flagged = !flagged;
-            setBackground(flagged ? Color.BLUE : Color.LIGHT_GRAY);
+            if (flagged) {
+                setBackground(Color.BLUE);
+            }
+            else {
+                setBackground(Color.LIGHT_GRAY);
+            }
         }
 
         public void reveal() {

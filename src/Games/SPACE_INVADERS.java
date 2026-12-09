@@ -5,60 +5,10 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListener {
-    javax.swing.Timer timer;
-    Ship ship;
-    java.util.List<Alien> aliens = new ArrayList<>();
-    java.util.List<Bullet> bullets = new ArrayList<>();
-    int score = 0;
-    long lastWaveTime = System.currentTimeMillis();
-    int waveNumber = 1;
-    int waveInterval = 20000;
-    double alienSpeedMultiplier = 1.2;
-    boolean rapidFire = false;
-    long rapidFireEnd = 0;
-    boolean doublePointsActive = false;
-    long doublePointsEnd = 0;
-    boolean left = false, right = false, shooting = false;
-    int lives = 1;
-    java.util.List<AlienBullet> alienBullets = new ArrayList<>();
-    int alienShootBaseRate = 1200;
-    double alienShootMultiplier = 1.0;
-    long lastAlienShot = 0;
-    String gameOverReason = "";
-
-    java.util.List<PowerUp> powerUps = new ArrayList<>();
-    int powerUpsThisWave = 0;
-    int maxPowerUpsPerWave = 3;
-    double powerUpDropChance = 0.15;
-
-    boolean shieldActive = false;
-    int shieldYoffset = -20;
-    long shieldBreakEndTime = 0;
-    boolean shieldBreaking = false;
-
-    String popupText = "";
-    long popupEndTime = 0;
-    boolean popupVisible = false;
-
-    boolean aliensSlowed = false;
-    long slowEndTime = 0;
-    double alienShootSlowMultiplier = 1.0;
-
-    int popupWidth = 0;
-    boolean spawnGuaranteedPowerUps = false;
-    int lastWavePowerUps = 0;
-    int forcedDropsRemaining = 0;
-    long nextWaveDelayEnd = 0;
-
-    float winScale = 1.0f;
-    boolean winGrowing = true;
-    long winAnimStart = 0;
-    javax.swing.Timer winAnimTimer;
-    java.util.List<Point> winStars = new ArrayList<>();
-
+    // Game states
     enum GameState { RUNNING, WON, LOST }
     GameState gameState = GameState.RUNNING;
-    JButton restartButton;
+
     enum PowerType {
         RAPID_FIRE,
         SHIELD,
@@ -66,6 +16,72 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         SLOW_ALIENS,
         CLEAR_SCREEN
     }
+
+    // Game state
+    int score = 0;
+    int lives = 1;
+    String gameOverReason = "";
+
+    // Player
+    Ship ship;
+    boolean left = false, right = false, shooting = false;
+
+    // Alien movement and shooting
+    java.util.List<Alien> aliens = new ArrayList<>();
+    double alienSpeedMultiplier = 1.2;
+    double alienShootMultiplier = 1.0;
+    long lastAlienShot = 0;
+
+    boolean aliensSlowed = false;
+    long slowEndTime = 0;
+    double alienShootSlowMultiplier = 1.0;
+
+    // Bullets
+    java.util.List<Bullet> bullets = new ArrayList<>();
+    java.util.List<AlienBullet> alienBullets = new ArrayList<>();
+
+    // Power-ups
+    java.util.List<PowerUp> powerUps = new ArrayList<>();
+    int powerUpsThisWave = 0;
+    int maxPowerUpsPerWave = 3;
+    double powerUpDropChance = 0.15;
+    int forcedDropsRemaining = 0;
+    int lastWavePowerUps = 0;
+    boolean spawnGuaranteedPowerUps = false;
+
+    boolean rapidFire = false;
+    long rapidFireEnd = 0;
+    boolean doublePointsActive = false;
+    long doublePointsEnd = 0;
+
+    // Shield
+    boolean shieldActive = false;
+    int shieldYoffset = -20;
+    long shieldBreakEndTime = 0;
+    boolean shieldBreaking = false;
+
+    // Pop-up messages
+    String popupText = "";
+    long popupEndTime = 0;
+    boolean popupVisible = false;
+    int popupWidth = 0;
+
+    // Wave management
+    long lastWaveTime = System.currentTimeMillis();
+    int waveNumber = 1;
+    int waveInterval = 20000;
+    long nextWaveDelayEnd = 0;
+
+    // Win animation
+    float winScale = 1.0f;
+    boolean winGrowing = true;
+    long winAnimStart = 0;
+    javax.swing.Timer winAnimTimer;
+    java.util.List<Point> winStars = new ArrayList<>();
+
+    // Game controls
+    javax.swing.Timer timer;
+    JButton restartButton;
 
     public SPACE_INVADERS() {
         setPreferredSize(new Dimension(800, 600));
@@ -328,7 +344,13 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
                 if (a.getBounds().intersects(b.getBounds())) {
                     bi.remove();
                     ai.remove();
-                    score += doublePointsActive ? 2 : 1;;
+                    if (doublePointsActive) {
+                        score += 2;
+                    }
+                    else {
+                        score += 1;
+                    }
+                    ;
                     boolean dropped = false;
 
                     if (powerUpsThisWave < maxPowerUpsPerWave && Math.random() < powerUpDropChance) {
@@ -368,7 +390,7 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         if (doublePointsActive && now > doublePointsEnd) {
             doublePointsActive = false;
         }
-        if (waveNumber == 20) {
+        if (waveNumber == 15) {
             gameState = GameState.WON;
             timer.stop();
             startWinAnimation();
@@ -489,7 +511,13 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
 
     void shipShoot() {
         long now = System.currentTimeMillis();
-        int interval = rapidFire ? 150 : 300;
+        int interval;
+        if (rapidFire) {
+            interval = 150;
+        }
+        else {
+            interval = 300;
+        }
 
         if (now - ship.lastShot < interval) return;
         ship.lastShot = now;
@@ -514,13 +542,25 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
     class Ship {
         int x, y;
         long lastShot = 0;
-        Ship(int x, int y) { this.x = x; this.y = y; }
+
+        Ship(int x, int y) {
+            this.x = x;
+            this.y = y;
+        }
+
         void move(int dx) {
             x = Math.max(20, Math.min(780, x + dx));
         }
-        Rectangle getBounds() { return new Rectangle(x - 15, y, 30, 25); }
+
+        Rectangle getBounds() {return new Rectangle(x - 15, y, 30, 25);}
+
         void draw(Graphics g) {
-            g.setColor(rapidFire ? Color.RED : Color.WHITE);
+            if (rapidFire) {
+                g.setColor(Color.RED);
+            }
+            else {
+                g.setColor(Color.WHITE);
+            }
             g.fillPolygon(new int[]{x, x - 15, x + 15}, new int[]{y, y + 25, y + 25}, 3);
         }
     }
@@ -664,8 +704,16 @@ public class SPACE_INVADERS extends JPanel implements KeyListener, ActionListene
         }
 
         void update() {
-            x += dx;
-            y += dy;
+            double currentSpeed;
+            if (aliensSlowed) {
+                currentSpeed = speed / 2;
+            }
+            else {
+                currentSpeed = speed;
+            }
+
+            x += dx * currentSpeed;
+            y += dy * currentSpeed;
         }
 
         void draw(Graphics g) {

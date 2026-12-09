@@ -5,19 +5,29 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
 public class SNAKE extends JPanel implements ActionListener, KeyListener {
+    // Game settings
     private final int TILE_SIZE = 40;
     private final int GRID_SIZE = 15;
     private final int SCREEN_SIZE = TILE_SIZE * GRID_SIZE;
-    private final javax.swing.Timer gameTimer = new javax.swing.Timer(300, this);
-    private final javax.swing.Timer startDelayTimer =
-            new javax.swing.Timer(50, e -> gameTimer.start());
+
+    // Snake and food
     private java.util.List<Point> snake = new ArrayList<>();
     private java.util.List<Point> foods = new ArrayList<>();
+
+    // Movement
     private int dx = 1, dy = 0;
+
+    // Game statistics
     private int score = 0;
     private int foodSpawnCount = 1;
+
+    // Game state
     private boolean running = true;
     private boolean win = false;
+
+    // Game timers
+    private final javax.swing.Timer gameTimer = new javax.swing.Timer(300, this);
+    private final javax.swing.Timer startDelayTimer = new javax.swing.Timer(50, e -> gameTimer.start());
 
     public SNAKE() {
         setPreferredSize(new Dimension(SCREEN_SIZE, SCREEN_SIZE));
